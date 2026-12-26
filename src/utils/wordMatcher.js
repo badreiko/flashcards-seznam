@@ -27,6 +27,15 @@ export function phraseTokens(phrase) {
   );
 }
 
+// Одинаковое начало длиной не меньше 60 % более длинного слова: «dobytku» ↔ «dobytek».
+// Правило то же, что в netlify/functions/translate-deepseek.js и в Android-приложении.
+function isSameStem(a, b) {
+  if (a === b) return true;
+  let prefix = 0;
+  while (prefix < a.length && prefix < b.length && a[prefix] === b[prefix]) prefix += 1;
+  return prefix >= 3 && prefix * 10 >= Math.max(a.length, b.length) * 6;
+}
+
 export function isRelatedPhrase(searchedPhrase, returnedPhrase) {
   const searchedTokens = phraseTokens(searchedPhrase);
   const returnedTokens = phraseTokens(returnedPhrase);
@@ -34,7 +43,7 @@ export function isRelatedPhrase(searchedPhrase, returnedPhrase) {
 
   let commonCount = 0;
   for (const token of searchedTokens) {
-    if (returnedTokens.has(token)) commonCount += 1;
+    if ([...returnedTokens].some(candidate => isSameStem(token, candidate))) commonCount += 1;
   }
   if (commonCount === 0) return false;
 

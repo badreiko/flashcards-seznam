@@ -27,6 +27,13 @@ describe('wordMatcher', () => {
     expect(isRelatedPhrase('benzín bezolovnatý', 'bezolovnatý benzín')).toBe(true);
   });
 
+  test('isRelatedPhrase matches inflected phrases with their base form', () => {
+    expect(isRelatedPhrase('hovězího dobytku', 'hovězí dobytek')).toBe(true);
+    expect(isRelatedPhrase('omezenými možnostmi', 'omezené možnosti')).toBe(true);
+    expect(isRelatedPhrase('hovězího dobytku', 'motorové vozidlo')).toBe(false);
+    expect(isRelatedPhrase('velký zelený strom', 'velký modrý dům')).toBe(false);
+  });
+
   test('hasCyrillic detects Russian and Ukrainian text', () => {
     expect(hasCyrillic('ждать')).toBe(true);
     expect(hasCyrillic('чекати')).toBe(true);

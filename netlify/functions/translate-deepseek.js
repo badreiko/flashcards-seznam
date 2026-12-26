@@ -310,6 +310,14 @@ function phraseTokens(value) {
     .filter(token => token.length > 2);
 }
 
+/** Одинаковое начало длиной не меньше 60 % более длинного слова: «dobytku» ↔ «dobytek». */
+function isSameStem(a, b) {
+  if (a === b) return true;
+  let prefix = 0;
+  while (prefix < a.length && prefix < b.length && a[prefix] === b[prefix]) prefix += 1;
+  return prefix >= 3 && prefix * 10 >= Math.max(a.length, b.length) * 6;
+}
+
 function isRelatedPhrase(input, output) {
   const inputTokens = new Set(phraseTokens(input));
   const outputTokens = new Set(phraseTokens(output));
@@ -317,7 +325,7 @@ function isRelatedPhrase(input, output) {
 
   let common = 0;
   for (const token of inputTokens) {
-    if (outputTokens.has(token)) common += 1;
+    if ([...outputTokens].some(candidate => isSameStem(token, candidate))) common += 1;
   }
 
   if (common === 0) return false;
